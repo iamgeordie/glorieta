@@ -29,7 +29,6 @@ const G = {
   title: bi('Juego de vocabulario', 'Vocabulary game'),
   pick: bi('Elige un tema. Cada ronda tiene seis palabras del curso, con audio y con las trampas típicas del examen.', 'Pick a topic. Each round has six words from the course, with audio and the usual exam traps.'),
   words: (n: number) => bi(`${n} palabras`, `${n} words`),
-  listen: bi('¿Qué significa lo que oyes?', 'What does what you hear mean?'),
   read: bi('¿Qué significa?', 'What does it mean?'),
   reverse: bi('¿Cómo se dice en español?', 'How do you say it in Spanish?'),
   exam: bi('En la versión en inglés del examen, esto se llama:', 'In the English version of the exam, this is called:'),
@@ -82,8 +81,8 @@ function plan(moduleId: string): { steps: Step[]; ids: string[] } {
   const withExam = shuffle(m.words.filter((id) => word(id).exam));
   const examPick = withExam[0];
   if (examPick && !ids.some((id) => word(id).exam)) ids[ids.length - 1] = examPick;
-  // First pass: alternately hear the word and read it, and pick its meaning.
-  const first: Step[] = ids.map((id, i) => ({ kind: sayable(id) && i % 2 === 0 ? 'listen' : 'read', word: id }));
+  // First pass: see and hear the word, and pick its meaning.
+  const first: Step[] = ids.map((id) => ({ kind: sayable(id) ? 'listen' : 'read', word: id }));
   const later: Kind[] = ['reverse', 'type', 'exam'];
   const second: Step[] = ids.map((id, i) => {
     const w = word(id);
@@ -261,10 +260,11 @@ function Prompt({ kind, w }: { kind: Kind; w: Word }) {
   useEffect(() => {
     if (kind === 'listen' || kind === 'type') sayTerm(w.id);
   }, [w.id, kind]);
-  const q = { listen: G.listen, read: G.read, reverse: G.reverse, exam: G.exam, type: G.type }[kind];
+  const q = { listen: G.read, read: G.read, reverse: G.reverse, exam: G.exam, type: G.type }[kind];
   return (
     <>
       <p class="chip"><T t={q} /></p>
+      {kind === 'listen' && <p class="game-word" lang="es">{w.es}</p>}
       {kind === 'listen' || kind === 'type' ? (
         <div class="game-listen">
           <button type="button" class="speak big" aria-label="▶" onClick={() => sayTerm(w.id)}>

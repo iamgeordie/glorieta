@@ -776,3 +776,4 @@ th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-
 .game-trap p:last-child { margin-bottom: 0; }
 .game-review { text-align: left; }
 .game-review li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.game-word + .game-listen { margin-top: -8px; }
