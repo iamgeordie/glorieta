@@ -2,6 +2,7 @@ import { useMemo, useState } from 'preact/hooks';
 import { mode, Peek, T } from '../i18n';
 import { phrases, terms, type Term } from '../data/vocab';
 import { cardProgress } from '../format';
+import { Speak } from '../Speak';
 import { Uk } from '../Uk';
 import { ui } from '../ui';
 import { buildQueue } from '../lib/quiz';
@@ -73,7 +74,7 @@ export function Phrases() {
         {phrases.map((p) => (
           <li class="card phrase" key={p.id}>
             <p class="label"><T t={ui.say} /></p>
-            <p class="say"><Peek t={p.say} /></p>
+            <p class="say"><Speak id={p.id} /><Peek t={p.say} /></p>
             <p class="label"><T t={ui.doThis} /></p>
             <p><Peek t={p.do} /></p>
           </li>

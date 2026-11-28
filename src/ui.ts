@@ -39,6 +39,7 @@ export const ui = {
   britishUk: bi('Inglés británico', 'British English'),
   phrases: bi('Frases del examinador', 'Examiner phrases'),
   phrasesHint: bi('Lo que oirás en el examen práctico.', 'What you will hear in the practical test.'),
+  listen: bi('Escuchar', 'Listen'),
   signsTile: bi('Señales de tráfico', 'Traffic signs'),
   signsTileHint: bi('Galería con significado y práctica.', 'Gallery with meanings, and practice.'),
   tips: bi('Trucos y novedades', 'Tricks and tips'),

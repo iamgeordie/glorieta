@@ -183,7 +183,10 @@ section > .primary { width: 100%; margin-top: 12px; }
 .flash-en { font-size: 1.15rem; color: var(--muted); margin: 0; }
 
 .phrase .label { color: var(--muted); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 2px; }
-.phrase .say { font-size: 1.15rem; font-weight: 600; margin-bottom: 12px; }
+.phrase .say { font-size: 1.15rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: flex-start; gap: 10px; }
+.speak { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; margin-top: -4px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--primary); }
+.speak:hover { border-color: var(--primary); }
+.speak.on { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
 
 .facts { list-style: none; display: grid; gap: 10px; }
 .badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; vertical-align: middle; }
