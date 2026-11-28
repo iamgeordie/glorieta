@@ -1,23 +1,30 @@
-// Every examiner phrase must have a clip rendered from its current Spanish text, and that clip must be live in the
-// glorieta-assets bucket. A phrase edited without re-rendering fails here (and so the deploy): run
+// Every examiner phrase and vocabulary card must have a clip rendered from its current Spanish text, and that clip
+// must be live in the glorieta-assets bucket. A line edited without re-rendering fails here (and so the deploy): run
 // `npm run audio:phrases` and commit src/data/phrase-audio.json.
 import { readFileSync } from 'node:fs';
-import { MEDIA_ORIGIN, clipKey, loadPhrases, manifestPath } from './phrase-audio-lib.mjs';
+import { MEDIA_ORIGIN, clipKey, loadLines, manifestPath } from './phrase-audio-lib.mjs';
 
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 const problems = [];
-for (const p of loadPhrases()) {
-  const want = clipKey(p.say.es);
-  if (manifest.clips[p.id] !== want) {
-    problems.push(`${p.id}: manifest has ${manifest.clips[p.id] ?? 'no clip'}, text needs ${want}`);
-    continue;
+const live = [];
+for (const [group, list] of Object.entries(loadLines())) {
+  for (const line of list) {
+    const want = clipKey(group, line.text);
+    const have = manifest[group]?.[line.id];
+    if (have !== want) problems.push(`${group}/${line.id}: manifest has ${have ?? 'no clip'}, text needs ${want}`);
+    else live.push(want);
   }
-  const res = await fetch(`${MEDIA_ORIGIN}/${want}`, { method: 'HEAD' });
-  if (!res.ok) problems.push(`${p.id}: ${MEDIA_ORIGIN}/${want} returned ${res.status}`);
 }
 if (manifest.origin !== MEDIA_ORIGIN) problems.push(`manifest origin ${manifest.origin} is not ${MEDIA_ORIGIN}`);
+// A few requests at a time: hundreds at once time out.
+const results = [];
+for (let i = 0; i < live.length; i += 8) {
+  const batch = live.slice(i, i + 8);
+  results.push(...(await Promise.all(batch.map(async (key) => [key, (await fetch(`${MEDIA_ORIGIN}/${key}`, { method: 'HEAD' })).status]))));
+}
+for (const [key, status] of results) if (status !== 200) problems.push(`${MEDIA_ORIGIN}/${key} returned ${status}`);
 if (problems.length) {
-  console.error(`Phrase audio is out of date. Run \`npm run audio:phrases\`.\n  ${problems.join('\n  ')}`);
+  console.error(`Audio is out of date. Run \`npm run audio:phrases\`.\n  ${problems.join('\n  ')}`);
   process.exit(1);
 }
-console.log(`Phrase audio: ${Object.keys(manifest.clips).length} clips live.`);
+console.log(`Audio: ${live.length} clips live.`);

@@ -24,11 +24,20 @@ function play(id: string, src: string) {
   player.play().catch(() => (playing.value = null));
 }
 
-/** A speaker button that plays the pre-rendered Spanish clip for one examiner phrase. */
-export function Speak({ id }: { id: string }) {
-  const key = (audio.clips as Record<string, string>)[id];
-  if (!key) return null;
-  const on = playing.value === id;
+type Group = 'phrases' | 'terms';
+
+/** The URL of the pre-rendered Spanish clip for one examiner phrase or vocabulary card, if it has one. */
+export function clipUrl(group: Group, id: string): string | null {
+  const key = (audio[group] as Record<string, string>)[id];
+  return key ? `${audio.origin}/${key}` : null;
+}
+
+/** A speaker button that plays the pre-rendered Spanish clip for one examiner phrase or vocabulary card. */
+export function Speak({ group, id }: { group: Group; id: string }) {
+  const src = clipUrl(group, id);
+  if (!src) return null;
+  const pid = `${group}:${id}`;
+  const on = playing.value === pid;
   const label = mode.value === 'en' ? ui.listen.en : ui.listen.es;
   return (
     <button
@@ -37,7 +46,7 @@ export function Speak({ id }: { id: string }) {
       aria-label={label}
       title={label}
       aria-pressed={on}
-      onClick={() => play(id, `${audio.origin}/${key}`)}
+      onClick={() => play(pid, src)}
     >
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
         <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />

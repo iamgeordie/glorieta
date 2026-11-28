@@ -46,6 +46,7 @@ export function Vocab() {
       <p class="progress-line"><T t={cardProgress(index + 1, plan.queue.length, plan.due, plan.fresh)} /></p>
       <article class="card flash">
         <p class="flash-es" lang="es">{card.es}</p>
+        <Speak group="terms" id={card.id.slice(2)} />
         {showBack ? (
           <>
             <p class="flash-en" lang="en">{card.en}</p>
@@ -74,7 +75,7 @@ export function Phrases() {
         {phrases.map((p) => (
           <li class="card phrase" key={p.id}>
             <p class="label"><T t={ui.say} /></p>
-            <p class="say"><Speak id={p.id} /><Peek t={p.say} /></p>
+            <p class="say"><Speak group="phrases" id={p.id} /><Peek t={p.say} /></p>
             <p class="label"><T t={ui.doThis} /></p>
             <p><Peek t={p.do} /></p>
           </li>
