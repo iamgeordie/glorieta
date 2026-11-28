@@ -7,19 +7,20 @@ import { ui } from './ui';
 const playing = signal<string | null>(null);
 let player: HTMLAudioElement | null = null;
 
-function play(id: string, src: string) {
+function play(id: string, src: string, { rate = 1, restart = false } = {}) {
   if (!player) {
     player = new Audio();
     player.addEventListener('ended', () => (playing.value = null));
     player.addEventListener('pause', () => (playing.value = null));
     player.addEventListener('error', () => (playing.value = null));
   }
-  if (playing.value === id) {
+  if (playing.value === id && !restart) {
     player.pause();
     return;
   }
   player.pause();
   player.src = src;
+  player.playbackRate = rate;
   playing.value = id;
   player.play().catch(() => (playing.value = null));
 }
@@ -30,6 +31,12 @@ type Group = 'phrases' | 'terms';
 export function clipUrl(group: Group, id: string): string | null {
   const key = (audio[group] as Record<string, string>)[id];
   return key ? `${audio.origin}/${key}` : null;
+}
+
+/** Plays a vocabulary word's clip now, from the start; `slow` plays it at three quarters speed. */
+export function sayTerm(id: string, slow = false) {
+  const src = clipUrl('terms', id);
+  if (src) play(`terms:${id}`, src, { rate: slow ? 0.75 : 1, restart: true });
 }
 
 /** A speaker button that plays the pre-rendered Spanish clip for one examiner phrase or vocabulary card. */

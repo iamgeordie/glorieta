@@ -43,6 +43,7 @@ export function Home() {
     { href: '#/exam', title: ui.exam, hint: ui.examHint },
     { href: '#/signs', title: ui.signsTile, hint: ui.signsTileHint },
     { href: '#/vocab', title: ui.vocab, hint: ui.vocabHint },
+    { href: '#/play', title: ui.play, hint: ui.playHint },
     { href: '#/british', title: ui.british, hint: ui.britishHint },
     { href: '#/phrases', title: ui.phrases, hint: ui.phrasesHint },
     { href: '#/tips', title: ui.tips, hint: ui.tipsHint },

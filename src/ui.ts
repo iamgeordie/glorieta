@@ -40,6 +40,8 @@ export const ui = {
   phrases: bi('Frases del examinador', 'Examiner phrases'),
   phrasesHint: bi('Lo que oirás en el examen práctico.', 'What you will hear in the practical test.'),
   listen: bi('Escuchar', 'Listen'),
+  play: bi('Juego de vocabulario', 'Vocabulary game'),
+  playHint: bi('Rondas cortas con audio y las trampas del examen.', 'Short rounds with audio and the exam traps.'),
   signsTile: bi('Señales de tráfico', 'Traffic signs'),
   signsTileHint: bi('Galería con significado y práctica.', 'Gallery with meanings, and practice.'),
   tips: bi('Trucos y novedades', 'Tricks and tips'),

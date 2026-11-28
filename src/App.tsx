@@ -77,6 +77,7 @@ const ModuleScreen = lazy(() => import('./screens/Learn').then((m) => ({ default
 const LessonScreen = lazy(() => import('./screens/Lesson').then((m) => ({ default: m.LessonScreen })));
 const ModuleQuiz = lazy(() => import('./screens/ModuleQuiz').then((m) => ({ default: m.ModuleQuiz })));
 const Tips = lazy(() => import('./screens/Tips').then((m) => ({ default: m.Tips })));
+const Game = lazy(() => import('./screens/Game').then((m) => ({ default: m.Game })));
 
 // A preview of every lesson diagram, for authors. Not built into the production site.
 const FigureGallery = import.meta.env.DEV ? lazy(() => import('./screens/FigureGallery')) : null;
@@ -151,6 +152,12 @@ function Screen() {
       return (
         <Suspense fallback={<p class="muted">…</p>}>
           <Tips />
+        </Suspense>
+      );
+    case 'play':
+      return (
+        <Suspense fallback={<p class="muted">…</p>}>
+          <Game moduleId={arg} />
         </Suspense>
       );
     default:

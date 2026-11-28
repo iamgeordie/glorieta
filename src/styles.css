@@ -760,3 +760,19 @@ th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-
 .watch-meta a { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .watch-meta .promo-logo { border-radius: 5px; flex: none; }
 .watch-error { color: var(--wrong); margin: 8px 0 0; }
+
+/* Vocabulary game */
+.game-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.game-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 6px 0 4px; }
+.game-bar span { display: block; height: 100%; background: var(--right); border-radius: 999px; transition: width 200ms; }
+.game-card { padding: 20px 16px; }
+.game-word { font-size: 1.5rem; font-weight: 700; margin: 6px 0 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.game-listen { display: flex; align-items: center; gap: 14px; margin: 6px 0 16px; }
+.speak.big { width: 64px; height: 64px; }
+.game-input { width: 100%; font: inherit; font-size: 1.2rem; padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); margin-bottom: 12px; }
+.game-input:focus { outline: none; border-color: var(--primary); }
+.pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pairs .option { min-height: 48px; align-items: center; }
+.game-trap p:last-child { margin-bottom: 0; }
+.game-review { text-align: left; }
+.game-review li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
