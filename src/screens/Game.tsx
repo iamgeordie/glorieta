@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import game from '../data/game.json';
-import { bi, mode, Peek, T, type Bi } from '../i18n';
+import { bi, Peek, T, type Bi } from '../i18n';
 import { buildQueue, shuffle } from '../lib/quiz';
 import { grade } from '../lib/store';
 import { clipUrl, sayTerm, Speak } from '../Speak';
@@ -32,14 +32,11 @@ const G = {
   read: bi('¿Qué significa?', 'What does it mean?'),
   reverse: bi('¿Cómo se dice en español?', 'How do you say it in Spanish?'),
   exam: bi('En la versión en inglés del examen, esto se llama:', 'In the English version of the exam, this is called:'),
-  type: bi('Escribe lo que oyes.', 'Type what you hear.'),
   pairs: bi('Une cada palabra con su significado.', 'Match each word with its meaning.'),
   slow: bi('Más despacio', 'Slower'),
-  check: bi('Comprobar', 'Check'),
   next: bi('Continuar', 'Continue'),
   right: bi('¡Bien!', 'Right!'),
   wrong: bi('No es eso.', 'Not quite.'),
-  accents: bi('Bien, pero ojo con las tildes:', 'Right, but mind the accents:'),
   answer: bi('La respuesta:', 'The answer:'),
   trap: bi('Trampa del examen', 'Exam trap'),
   seeLesson: bi('Verlo en la lección', 'See it in the lesson'),
@@ -50,16 +47,13 @@ const G = {
   again: bi('Otra ronda', 'Another round'),
   topics: bi('Otros temas', 'Other topics'),
   quit: bi('Salir', 'Quit'),
-  placeholder: bi('Escribe en español', 'Type in Spanish'),
 };
 
-type Kind = 'listen' | 'read' | 'reverse' | 'exam' | 'type';
+type Kind = 'listen' | 'read' | 'reverse' | 'exam';
 type Step = { kind: Kind; word: string } | { kind: 'pairs'; words: string[] };
 
 const lessonHref = (m: string, l: string, step?: number) => `#/learn/${m}/${l}${step === undefined ? '' : `/${step}`}`;
 const sayable = (id: string) => clipUrl('terms', id) !== null;
-// Typing only for short, single terms: no alternatives, no asides in brackets.
-const typable = (w: Word) => !/[\/()]/.test(w.es) && w.es.split(' ').length <= 3;
 
 /** Three wrong options: the word's trap partners first, then others from its pool. */
 function wrongOptions(w: Word, pool: string[]): string[] {
@@ -83,13 +77,8 @@ function plan(moduleId: string): { steps: Step[]; ids: string[] } {
   if (examPick && !ids.some((id) => word(id).exam)) ids[ids.length - 1] = examPick;
   // First pass: see and hear the word, and pick its meaning.
   const first: Step[] = ids.map((id) => ({ kind: sayable(id) ? 'listen' : 'read', word: id }));
-  const later: Kind[] = ['reverse', 'type', 'exam'];
-  const second: Step[] = ids.map((id, i) => {
-    const w = word(id);
-    const options = later.filter((k) => (k === 'exam' ? !!w.exam : k === 'type' ? typable(w) && sayable(id) : true));
-    const kind: Kind = w.exam ? 'exam' : (options[i % options.length] ?? 'reverse');
-    return { kind, word: id };
-  });
+  // Second pass: the exam's English wording where the course gives one, otherwise say it in Spanish.
+  const second: Step[] = ids.map((id) => ({ kind: word(id).exam ? 'exam' : 'reverse', word: id }));
   // Match the first word with four words from its pool: the pool is built so no two of them mean the same.
   const lead = ids[0];
   const pairs: Step[] = lead ? [{ kind: 'pairs', words: shuffle([lead, ...word(lead).pool.slice(0, 4)]) }] : [];
@@ -118,8 +107,6 @@ function tone(ok: boolean) {
   }
 }
 
-const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
-const plainLower = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
 
 export function Game({ moduleId }: { moduleId: string }) {
   if (!moduleId || !mods.some((m) => m.id === moduleId)) return <Topics />;
@@ -145,7 +132,7 @@ function Topics() {
   );
 }
 
-type Outcome = { ok: boolean; picked?: string; typedAccent?: boolean };
+type Outcome = { ok: boolean; picked?: string };
 
 function Round({ moduleId }: { moduleId: string }) {
   const [seed, setSeed] = useState(0);
@@ -245,8 +232,6 @@ function Round({ moduleId }: { moduleId: string }) {
       <article class="card game-card" key={index}>
         {step.kind === 'pairs' ? (
           <Pairs ids={step.words} onDone={(ok, wrongIds) => finish({ ok }, wrongIds)} done={!!outcome} />
-        ) : step.kind === 'type' ? (
-          <Typing id={step.word} outcome={outcome} onAnswer={(o) => finish(o, [step.word])} />
         ) : (
           <Choice kind={step.kind} id={step.word} outcome={outcome} onAnswer={(o) => finish(o, [step.word])} />
         )}
@@ -258,14 +243,14 @@ function Round({ moduleId }: { moduleId: string }) {
 
 function Prompt({ kind, w }: { kind: Kind; w: Word }) {
   useEffect(() => {
-    if (kind === 'listen' || kind === 'type') sayTerm(w.id);
+    if (kind === 'listen') sayTerm(w.id);
   }, [w.id, kind]);
-  const q = { listen: G.read, read: G.read, reverse: G.reverse, exam: G.exam, type: G.type }[kind];
+  const q = { listen: G.read, read: G.read, reverse: G.reverse, exam: G.exam }[kind];
   return (
     <>
       <p class="chip"><T t={q} /></p>
       {kind === 'listen' && <p class="game-word" lang="es">{w.es}</p>}
-      {kind === 'listen' || kind === 'type' ? (
+      {kind === 'listen' ? (
         <div class="game-listen">
           <button type="button" class="speak big" aria-label="▶" onClick={() => sayTerm(w.id)}>
             <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
@@ -302,35 +287,6 @@ function Choice({ kind, id, outcome, onAnswer }: { kind: Kind; id: string; outco
         })}
       </div>
     </>
-  );
-}
-
-function Typing({ id, outcome, onAnswer }: { id: string; outcome: Outcome | null; onAnswer: (o: Outcome) => void }) {
-  const w = word(id);
-  const [text, setText] = useState('');
-  const submit = (e: Event) => {
-    e.preventDefault();
-    if (outcome || !text.trim()) return;
-    const exact = plainLower(text) === plainLower(w.es);
-    const close = !exact && fold(text) === fold(w.es);
-    onAnswer({ ok: exact || close, typedAccent: close });
-  };
-  return (
-    <form onSubmit={submit}>
-      <Prompt kind="type" w={w} />
-      <input
-        class="game-input"
-        lang="es"
-        autocomplete="off"
-        autocapitalize="off"
-        spellcheck={false}
-        value={text}
-        disabled={!!outcome}
-        placeholder={mode.value === 'en' ? G.placeholder.en : G.placeholder.es}
-        onInput={(e) => setText((e.target as HTMLInputElement).value)}
-      />
-      {!outcome && <button type="submit" class="primary" disabled={!text.trim()}><T t={G.check} /></button>}
-    </form>
   );
 }
 
@@ -391,11 +347,11 @@ function Feedback({ step, outcome, onNext }: { step: Step; outcome: Outcome; onN
   return (
     <div class="feedback" role="status">
       <p class={`verdict ${outcome.ok ? 'right' : 'wrong'}`}>
-        <T t={outcome.typedAccent ? G.accents : outcome.ok ? G.right : G.wrong} />
+        <T t={outcome.ok ? G.right : G.wrong} />
       </p>
-      {w && (!outcome.ok || outcome.typedAccent) && (
+      {w && !outcome.ok && (
         <p>
-          {!outcome.typedAccent && <><T t={G.answer} />{' '}</>}
+          <T t={G.answer} />{' '}
           <strong lang="es">{w.es}</strong>: {step.kind === 'exam' ? w.exam : w.en}
         </p>
       )}
