@@ -180,7 +180,7 @@ section > .primary { width: 100%; margin-top: 12px; }
 
 .flash { text-align: center; padding: 32px 16px; }
 .flash-es { font-size: 1.6rem; font-weight: 700; margin-bottom: 18px; }
-.flash .speak { width: 44px; height: 44px; margin: -6px auto 18px; }
+.flash .speak { display: grid; width: 44px; height: 44px; margin: -6px auto 18px; }
 .flash-en { font-size: 1.15rem; color: var(--muted); margin: 0; }
 
 .phrase .label { color: var(--muted); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 2px; }
