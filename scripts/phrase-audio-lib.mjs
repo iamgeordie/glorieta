@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 
 export const MEDIA_ORIGIN = 'https://media.glorieta.anaidic.com';
 export const BUCKET = 'glorieta-assets';
-// The es-ES default voice in LinguaMama Studio (list_locales), so Glorieta sounds like the Guiri al Volante episodes.
-export const VOICE = 'es-ES-Ximena:DragonHDLatestNeural';
+// A male Castilian voice for the examiner. Glorieta's own choice: Studio's es-ES default is unchanged.
+export const VOICE = 'es-ES-AlvaroNeural';
 export const FORMAT = 'audio-24khz-96kbitrate-mono-mp3';
 
 export const phrasesPath = new URL('../src/data/phrases.json', import.meta.url);
