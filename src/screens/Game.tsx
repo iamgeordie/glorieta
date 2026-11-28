@@ -404,11 +404,14 @@ function PairsFeedback({ mixups, onNext }: { mixups: Mixup[]; onNext: () => void
       {mixups.length > 0 && (
         <>
           <p class="label"><strong><T t={G.mixups} /></strong></p>
-          <ul class="list game-mixups">
+          <ul class="game-mixups">
             {mixups.map((m) => (
               <li key={`${m.a}-${m.b}`}>
-                <Speak group="terms" id={m.a} /> <T t={G.mixup(word(m.a), word(m.b))} />{' '}
-                <a href={lessonHref(word(m.a).module, word(m.a).lesson)}><T t={G.seeLesson} /></a>
+                <Speak group="terms" id={m.a} />
+                <span>
+                  <T t={G.mixup(word(m.a), word(m.b))} />{' '}
+                  <a href={lessonHref(word(m.a).module, word(m.a).lesson)}><T t={G.seeLesson} /></a>
+                </span>
               </li>
             ))}
           </ul>
