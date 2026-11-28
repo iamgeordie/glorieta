@@ -775,3 +775,8 @@ th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-
 .game-review { text-align: left; }
 .game-review li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .game-word + .game-listen { margin-top: -8px; }
+.option.done { opacity: 0.4; background: var(--surface); border-color: var(--line); }
+.option.shake { animation: game-shake 0.4s; }
+@keyframes game-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .option.shake { animation: none; } }
+.game-mixups li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }

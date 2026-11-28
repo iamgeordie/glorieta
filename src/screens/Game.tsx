@@ -33,6 +33,12 @@ const G = {
   reverse: bi('¿Cómo se dice en español?', 'How do you say it in Spanish?'),
   exam: bi('En la versión en inglés del examen, esto se llama:', 'In the English version of the exam, this is called:'),
   pairs: bi('Une cada palabra con su significado.', 'Match each word with its meaning.'),
+  mixups: bi('Lo que confundiste', 'What you mixed up'),
+  mixup: (a: Word, b: Word) =>
+    bi(
+      `**${a.es}** no es «${b.en}»: eso es **${b.es}**. **${a.es}** es «${a.en}».`,
+      `**${a.es}** is not “${b.en}”: that is **${b.es}**. **${a.es}** means “${a.en}”.`,
+    ),
   slow: bi('Más despacio', 'Slower'),
   next: bi('Continuar', 'Continue'),
   right: bi('¡Bien!', 'Right!'),
@@ -132,7 +138,9 @@ function Topics() {
   );
 }
 
-type Outcome = { ok: boolean; picked?: string };
+// A mix-up in the matching exercise: the Spanish term `a` was matched with the meaning of `b`.
+type Mixup = { a: string; b: string };
+type Outcome = { ok: boolean; picked?: string; mixups?: Mixup[] };
 
 function Round({ moduleId }: { moduleId: string }) {
   const [seed, setSeed] = useState(0);
@@ -206,8 +214,8 @@ function Round({ moduleId }: { moduleId: string }) {
     } else {
       setStreak(0);
       for (const id of wordIds) missed.current.add(id);
-      // A missed question comes back once at the end of the round.
-      if (!requeued.current.has(index)) {
+      // A missed question comes back once at the end of the round (the matching exercise does not).
+      if (step.kind !== 'pairs' && !requeued.current.has(index)) {
         requeued.current.add(steps.length);
         setSteps([...steps, step]);
       }
@@ -231,7 +239,7 @@ function Round({ moduleId }: { moduleId: string }) {
       </div>
       <article class="card game-card" key={index}>
         {step.kind === 'pairs' ? (
-          <Pairs ids={step.words} onDone={(ok, wrongIds) => finish({ ok }, wrongIds)} done={!!outcome} />
+          <Pairs ids={step.words} onDone={(mixups) => finish({ ok: mixups.length === 0, mixups }, [...new Set(mixups.flatMap((m) => [m.a, m.b]))])} done={!!outcome} />
         ) : (
           <Choice kind={step.kind} id={step.word} outcome={outcome} onAnswer={(o) => finish(o, [step.word])} />
         )}
@@ -290,46 +298,60 @@ function Choice({ kind, id, outcome, onAnswer }: { kind: Kind; id: string; outco
   );
 }
 
-function Pairs({ ids, onDone, done }: { ids: string[]; onDone: (ok: boolean, wrong: string[]) => void; done: boolean }) {
-  const right = useMemo(() => shuffle(ids), [ids]);
-  const [left, setLeft] = useState<string | null>(null);
+/**
+ * Match pairs, as in most language apps: tap a tile in either column, then its partner in the other. A right pair
+ * flashes green and greys out; a wrong pair shakes red and both tiles let go. Spanish tiles say themselves. The
+ * exercise ends when every pair is matched, and reports what was mixed up.
+ */
+function Pairs({ ids, onDone, done }: { ids: string[]; onDone: (mixups: Mixup[]) => void; done: boolean }) {
+  const english = useMemo(() => shuffle(ids), [ids]);
+  const [sel, setSel] = useState<{ side: 'es' | 'en'; id: string } | null>(null);
   const [matched, setMatched] = useState<string[]>([]);
-  const [wrong, setWrong] = useState<string[]>([]);
-  const [flash, setFlash] = useState<string | null>(null);
+  const [fresh, setFresh] = useState<string | null>(null);
+  const [bad, setBad] = useState<{ es: string; en: string } | null>(null);
+  const mixups = useRef<Mixup[]>([]);
+
   const tap = (side: 'es' | 'en', id: string) => {
-    if (done || matched.includes(id)) return;
-    if (side === 'es') {
-      setLeft(id);
-      sayTerm(id);
+    if (done || bad || matched.includes(id)) return;
+    if (side === 'es') sayTerm(id);
+    if (!sel || sel.side === side) {
+      setSel(sel?.side === side && sel.id === id ? null : { side, id });
       return;
     }
-    if (!left) return;
-    if (left === id) {
-      const m = [...matched, id];
+    const es = side === 'es' ? id : sel.id;
+    const en = side === 'en' ? id : sel.id;
+    setSel(null);
+    if (es === en) {
+      const m = [...matched, es];
       setMatched(m);
-      setLeft(null);
-      if (m.length === ids.length) onDone(wrong.length === 0, wrong);
+      setFresh(es);
+      setTimeout(() => setFresh(null), 350);
+      if (m.length === ids.length) setTimeout(() => onDone(mixups.current), 400);
     } else {
       tone(false);
-      setFlash(id);
-      setTimeout(() => setFlash(null), 400);
-      if (!wrong.includes(left)) setWrong([...wrong, left]);
+      if (!mixups.current.some((x) => x.a === es && x.b === en)) mixups.current.push({ a: es, b: en });
+      setBad({ es, en });
+      setTimeout(() => setBad(null), 550);
     }
   };
+
+  const cls = (side: 'es' | 'en', id: string) =>
+    `option ${matched.includes(id) ? (fresh === id ? 'right' : 'done') : bad && bad[side] === id ? 'wrong shake' : sel?.side === side && sel.id === id ? 'picked' : ''}`;
+
   return (
     <>
       <p class="chip"><T t={G.pairs} /></p>
       <div class="pairs">
         <div class="options">
           {ids.map((id) => (
-            <button type="button" key={id} lang="es" class={`option ${matched.includes(id) ? 'right' : left === id ? 'picked' : ''}`} disabled={matched.includes(id)} onClick={() => tap('es', id)}>
+            <button type="button" key={id} lang="es" class={cls('es', id)} disabled={matched.includes(id)} aria-pressed={sel?.side === 'es' && sel.id === id} onClick={() => tap('es', id)}>
               <span>{word(id).es}</span>
             </button>
           ))}
         </div>
         <div class="options">
-          {right.map((id) => (
-            <button type="button" key={id} lang="en" class={`option ${matched.includes(id) ? 'right' : flash === id ? 'wrong' : ''}`} disabled={matched.includes(id)} onClick={() => tap('en', id)}>
+          {english.map((id) => (
+            <button type="button" key={id} lang="en" class={cls('en', id)} disabled={matched.includes(id)} aria-pressed={sel?.side === 'en' && sel.id === id} onClick={() => tap('en', id)}>
               <span>{word(id).en}</span>
             </button>
           ))}
@@ -344,6 +366,7 @@ function Feedback({ step, outcome, onNext }: { step: Step; outcome: Outcome; onN
   // A wrong pick inside the word's trap set shows what the course says about telling them apart.
   const picked = outcome.ok ? undefined : outcome.picked;
   const trap = w?.trap && picked && words[picked]?.trap === w.trap ? traps.find((t) => t.id === w.trap) : undefined;
+  if (step.kind === 'pairs') return <PairsFeedback mixups={outcome.mixups ?? []} onNext={onNext} />;
   return (
     <div class="feedback" role="status">
       <p class={`verdict ${outcome.ok ? 'right' : 'wrong'}`}>
@@ -367,6 +390,42 @@ function Feedback({ step, outcome, onNext }: { step: Step; outcome: Outcome; onN
       )}
       {w && !outcome.ok && !trap && (
         <p><a href={lessonHref(w.module, w.lesson)}><T t={G.seeLesson} /></a></p>
+      )}
+      <button type="button" class="primary" onClick={onNext} autofocus><T t={G.next} /></button>
+    </div>
+  );
+}
+
+/** After matching: no verdict, just what was mixed up, with the course's own explanation when it was a trap pair. */
+function PairsFeedback({ mixups, onNext }: { mixups: Mixup[]; onNext: () => void }) {
+  const trapIds = [...new Set(mixups.map((m) => word(m.a).trap).filter((t): t is string => !!t && mixups.some((m) => word(m.a).trap === t && word(m.b).trap === t)))];
+  return (
+    <div class="feedback" role="status">
+      {mixups.length > 0 && (
+        <>
+          <p class="label"><strong><T t={G.mixups} /></strong></p>
+          <ul class="list game-mixups">
+            {mixups.map((m) => (
+              <li key={`${m.a}-${m.b}`}>
+                <Speak group="terms" id={m.a} /> <T t={G.mixup(word(m.a), word(m.b))} />{' '}
+                <a href={lessonHref(word(m.a).module, word(m.a).lesson)}><T t={G.seeLesson} /></a>
+              </li>
+            ))}
+          </ul>
+          {trapIds.map((id) => {
+            const trap = traps.find((t) => t.id === id);
+            return trap && (
+              <div class="note game-trap" key={id}>
+                <p class="label"><strong><T t={G.trap} />: <T t={trap.title} /></strong></p>
+                {trap.quotes.map((q) => (
+                  <p key={`${q.lessonId}-${q.step}-${q.es.slice(0, 12)}`}>
+                    <Peek t={q} /> <a href={lessonHref(q.moduleId, q.lessonId, q.step)}><T t={G.seeLesson} /></a>
+                  </p>
+                ))}
+              </div>
+            );
+          })}
+        </>
       )}
       <button type="button" class="primary" onClick={onNext} autofocus><T t={G.next} /></button>
     </div>
