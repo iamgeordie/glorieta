@@ -227,7 +227,7 @@ function Round({ moduleId }: { moduleId: string }) {
   const [score, setScore] = useState(0);
   const [gain, setGain] = useState<{ n: number; at: number } | null>(null);
   // Where the round's words stood before it, to report what the round changed.
-  const before = useMemo(() => new Map(ids.map((id) => [id, standing(id)])), [ids]);
+  const before = useMemo(() => new Map(allIds.map((id) => [id, standing(id)])), [ids]);
   const [after, setAfter] = useState<Map<string, Standing> | null>(null);
 
   useEffect(() => {
@@ -247,11 +247,13 @@ function Round({ moduleId }: { moduleId: string }) {
   const step = steps[index];
   const title = moduleId === REVIEW ? G.reviewTitle : mods.find((m) => m.id === moduleId)!.title;
 
-  // At the end of the round each word is graded once: right only if it was never missed.
+  // At the end of the round each word is graded once: right only if it was never missed. Words that only appeared
+  // in the matching exercise are graded when they were mixed up: the mix-up is real, a clean match is weak evidence.
   useEffect(() => {
     if (step || graded || ids.length === 0) return;
-    for (const id of ids) grade(`v:${id}`, !missed.current.has(id), 'vocab');
-    setAfter(new Map(ids.map((id) => [id, standing(id)])));
+    const gradedIds = [...new Set([...ids, ...missed.current])];
+    for (const id of gradedIds) grade(`v:${id}`, !missed.current.has(id), 'vocab');
+    setAfter(new Map(gradedIds.map((id) => [id, standing(id)])));
     setGraded(true);
   }, [step, graded, ids]);
 
@@ -267,8 +269,9 @@ function Round({ moduleId }: { moduleId: string }) {
 
   if (!step) {
     const right = ids.filter((id) => !missed.current.has(id)).length;
-    const gained = after ? ids.filter((id) => after.get(id) === 'known' && before.get(id) !== 'known').length : 0;
-    const lost = after ? ids.filter((id) => after.get(id) !== 'known' && before.get(id) === 'known').length : 0;
+    const changed = after ? [...after] : [];
+    const gained = changed.filter(([id, s]) => s === 'known' && before.get(id) !== 'known').length;
+    const lost = changed.filter(([id, s]) => s !== 'known' && before.get(id) === 'known').length;
     const all = tally(moduleId === REVIEW ? allIds : mods.find((m) => m.id === moduleId)!.words);
     return (
       <section class="center">
