@@ -782,3 +782,17 @@ th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-
 .game-mixups { list-style: none; padding: 0; margin: 6px 0 12px; }
 .game-mixups li { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
 .game-mixups .speak { margin-top: -4px; }
+.game-score { display: inline-flex; align-items: center; gap: 8px; position: relative; font-variant-numeric: tabular-nums; }
+.game-score strong { font-size: 1.1rem; min-width: 2ch; text-align: right; }
+.game-streak { font-size: 0.75rem; font-weight: 700; color: var(--warn); background: var(--warn-bg); border-radius: 999px; padding: 2px 8px; }
+.game-pop { position: absolute; right: 0; top: -14px; font-size: 0.8rem; font-weight: 800; color: var(--right); animation: game-pop 0.9s ease-out forwards; pointer-events: none; }
+@keyframes game-pop { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-14px); } }
+.game-meter { display: flex; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 6px 0; width: 100%; }
+.game-meter .known { background: var(--right); }
+.game-meter .work { background: var(--warn); }
+.game-standing { text-align: left; }
+.game-standing p { margin: 4px 0; }
+.game-standing .primary { margin-top: 10px; width: 100%; }
+.center .game-standing { max-width: 22rem; margin: 12px auto; }
+.game-gain { color: var(--right); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .game-pop { animation: none; opacity: 0; } }

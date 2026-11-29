@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import game from '../data/game.json';
 import { bi, Peek, T, type Bi } from '../i18n';
 import { buildQueue, shuffle } from '../lib/quiz';
-import { grade } from '../lib/store';
+import { State } from 'ts-fsrs';
+import { grade, progress } from '../lib/store';
 import { clipUrl, sayTerm, Speak } from '../Speak';
 
 // The vocabulary game. Every word, meaning and explanation comes from the course (built into game.json by
@@ -53,7 +54,46 @@ const G = {
   again: bi('Otra ronda', 'Another round'),
   topics: bi('Otros temas', 'Other topics'),
   quit: bi('Salir', 'Quit'),
+  known: (n: number, of: number) => bi(`${n} de ${of} dominadas`, `${n} of ${of} mastered`),
+  work: (n: number) => bi(`${n} por reforzar`, `${n} to work on`),
+  standingHint: bi(
+    'Una palabra queda dominada cuando la aciertas en dos rondas. Si la fallas, vuelve a «por reforzar».',
+    'A word is mastered once you get it right in two rounds. Miss it and it goes back to “to work on”.',
+  ),
+  review: bi('Repasar lo que falla', 'Work on my weak words'),
+  reviewTitle: bi('Lo que falla', 'Weak words'),
+  reviewEmpty: bi('No tienes palabras por reforzar. Juega un tema para empezar.', 'You have no words to work on. Play a topic to start.'),
+  points: bi('puntos', 'points'),
+  streakNow: (n: number) => bi(`Racha ${n}`, `Streak ${n}`),
+  gained: (n: number) => bi(`+${n} palabras dominadas`, `+${n} words mastered`),
+  lost: (n: number) => bi(`${n} vuelven a «por reforzar»`, `${n} back to “to work on”`),
+  perfect: bi('¡Ronda perfecta!', 'Perfect round!'),
+  scoring: bi('10 puntos por acierto, 5 más con racha de 3 o más, 5 por acertar al repetir.', '10 points a right answer, 5 more on a streak of 3 or more, 5 for a retry you get right.'),
 };
+
+// Where a word stands, from the review schedule it shares with the flashcards: mastered once it has graduated to
+// review (two right rounds), back to "work on" after any miss.
+type Standing = 'new' | 'work' | 'known';
+function standing(id: string): Standing {
+  const e = progress.value[`v:${id}`];
+  return !e ? 'new' : e.card.state === State.Review ? 'known' : 'work';
+}
+function tally(ids: string[]) {
+  let known = 0;
+  let work = 0;
+  for (const id of ids) {
+    const s = standing(id);
+    if (s === 'known') known++;
+    else if (s === 'work') work++;
+  }
+  return { known, work, total: ids.length };
+}
+const allIds = Object.keys(words);
+const REVIEW = 'review';
+
+// Points: a first-try answer is worth 10, with 5 more on a streak of three or more; a missed question answered right
+// when it comes back is worth 5.
+const pointsFor = (retry: boolean, streak: number) => (retry ? 5 : 10 + (streak >= 3 ? 5 : 0));
 
 type Kind = 'listen' | 'read' | 'reverse' | 'exam';
 type Step = { kind: Kind; word: string } | { kind: 'pairs'; words: string[] };
@@ -68,9 +108,12 @@ function wrongOptions(w: Word, pool: string[]): string[] {
   return [...partners, ...rest].slice(0, 3);
 }
 
+/** The words a round draws from: a module's, or every word that needs work. */
+const poolOf = (moduleId: string) => (moduleId === REVIEW ? allIds.filter((id) => standing(id) === 'work') : mods.find((x) => x.id === moduleId)?.words ?? []);
+
 function plan(moduleId: string): { steps: Step[]; ids: string[] } {
-  const m = mods.find((x) => x.id === moduleId);
-  if (!m) return { steps: [], ids: [] };
+  const m = { words: poolOf(moduleId) };
+  if (m.words.length === 0) return { steps: [], ids: [] };
   const { queue } = buildQueue(m.words.map((id) => ({ id: `v:${id}`, word: id })), 6);
   // Words due for review and new words first; once a module has neither, the round still plays, with words picked at
   // random from it.
@@ -115,24 +158,52 @@ function tone(ok: boolean) {
 
 
 export function Game({ moduleId }: { moduleId: string }) {
-  if (!moduleId || !mods.some((m) => m.id === moduleId)) return <Topics />;
+  if (moduleId !== REVIEW && !mods.some((m) => m.id === moduleId)) return <Topics />;
   return <Round key={moduleId} moduleId={moduleId} />;
 }
 
+/** How much of a set of words is mastered (green) and still to work on (amber). */
+function Meter({ known, work, total }: { known: number; work: number; total: number }) {
+  return (
+    <span class="game-meter" aria-hidden="true">
+      <span class="known" style={{ width: `${(known / total) * 100}%` }} />
+      <span class="work" style={{ width: `${(work / total) * 100}%` }} />
+    </span>
+  );
+}
+
 function Topics() {
+  // Reading the signal subscribes the page to progress changes.
+  progress.value;
+  const all = tally(allIds);
   return (
     <section>
       <h1><T t={G.title} /></h1>
       <p class="muted"><T t={G.pick} /></p>
+      <div class="card game-standing">
+        <p><strong><T t={G.known(all.known, all.total)} /></strong> · <T t={G.work(all.work)} /></p>
+        <Meter {...all} />
+        <p class="muted small"><T t={G.standingHint} /></p>
+        {all.work > 0 && (
+          <a class="primary" href={`#/play/${REVIEW}`}><T t={G.review} /> ({all.work})</a>
+        )}
+      </div>
       <ul class="list">
-        {mods.map((m) => (
-          <li key={m.id}>
-            <a class="tile" href={`#/play/${m.id}`}>
-              <strong><T t={m.title} /></strong>
-              <small><T t={G.words(m.words.length)} /></small>
-            </a>
-          </li>
-        ))}
+        {mods.map((m) => {
+          const t = tally(m.words);
+          return (
+            <li key={m.id}>
+              <a class="tile" href={`#/play/${m.id}`}>
+                <strong><T t={m.title} /></strong>
+                <Meter {...t} />
+                <small>
+                  <T t={t.known || t.work ? G.known(t.known, t.total) : G.words(t.total)} />
+                  {t.work > 0 && <> · <T t={G.work(t.work)} /></>}
+                </small>
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
@@ -153,6 +224,11 @@ function Round({ moduleId }: { moduleId: string }) {
   const [streak, setStreak] = useState(0);
   const [best, setBest] = useState(0);
   const [graded, setGraded] = useState(false);
+  const [score, setScore] = useState(0);
+  const [gain, setGain] = useState<{ n: number; at: number } | null>(null);
+  // Where the round's words stood before it, to report what the round changed.
+  const before = useMemo(() => new Map(ids.map((id) => [id, standing(id)])), [ids]);
+  const [after, setAfter] = useState<Map<string, Standing> | null>(null);
 
   useEffect(() => {
     setSteps(initial);
@@ -163,26 +239,49 @@ function Round({ moduleId }: { moduleId: string }) {
     setStreak(0);
     setBest(0);
     setGraded(false);
+    setScore(0);
+    setGain(null);
+    setAfter(null);
   }, [initial]);
 
   const step = steps[index];
-  const module = mods.find((m) => m.id === moduleId)!;
+  const title = moduleId === REVIEW ? G.reviewTitle : mods.find((m) => m.id === moduleId)!.title;
 
   // At the end of the round each word is graded once: right only if it was never missed.
   useEffect(() => {
     if (step || graded || ids.length === 0) return;
     for (const id of ids) grade(`v:${id}`, !missed.current.has(id), 'vocab');
+    setAfter(new Map(ids.map((id) => [id, standing(id)])));
     setGraded(true);
   }, [step, graded, ids]);
 
-  if (!step) {
-    const right = ids.filter((id) => !missed.current.has(id)).length;
+  if (ids.length === 0) {
     return (
       <section class="center">
-        <h1><T t={G.done} /></h1>
-        <p class="bignum">{right} / {ids.length}</p>
-        <p><T t={G.score(right, ids.length)} /></p>
-        <p class="muted"><T t={G.streak(best)} /></p>
+        <h1><T t={title} /></h1>
+        <p><T t={G.reviewEmpty} /></p>
+        <div class="actions"><a class="primary" href="#/play"><T t={G.topics} /></a></div>
+      </section>
+    );
+  }
+
+  if (!step) {
+    const right = ids.filter((id) => !missed.current.has(id)).length;
+    const gained = after ? ids.filter((id) => after.get(id) === 'known' && before.get(id) !== 'known').length : 0;
+    const lost = after ? ids.filter((id) => after.get(id) !== 'known' && before.get(id) === 'known').length : 0;
+    const all = tally(moduleId === REVIEW ? allIds : mods.find((m) => m.id === moduleId)!.words);
+    return (
+      <section class="center">
+        <h1><T t={right === ids.length ? G.perfect : G.done} /></h1>
+        <p class="bignum">{score} <small class="muted"><T t={G.points} /></small></p>
+        <p><T t={G.score(right, ids.length)} /> · <T t={G.streak(best)} /></p>
+        {gained > 0 && <p class="game-gain"><T t={G.gained(gained)} /></p>}
+        {lost > 0 && <p class="muted"><T t={G.lost(lost)} /></p>}
+        <div class="game-standing">
+          <p class="small"><T t={title} />: <T t={G.known(all.known, all.total)} />{all.work > 0 && <> · <T t={G.work(all.work)} /></>}</p>
+          <Meter {...all} />
+        </div>
+        <p class="muted small"><T t={G.scoring} /></p>
         {missed.current.size > 0 && (
           <div class="card game-review">
             <p class="label"><T t={G.missed} /></p>
@@ -211,6 +310,9 @@ function Round({ moduleId }: { moduleId: string }) {
       const s = streak + 1;
       setStreak(s);
       setBest(Math.max(best, s));
+      const n = pointsFor(index >= initial.length, s);
+      setScore(score + n);
+      setGain({ n, at: index });
     } else {
       setStreak(0);
       for (const id of wordIds) missed.current.add(id);
@@ -232,7 +334,12 @@ function Round({ moduleId }: { moduleId: string }) {
     <section class="game">
       <div class="game-top">
         <a class="link" href="#/play"><T t={G.quit} /></a>
-        <span class="muted"><T t={module.title} /></span>
+        <span class="muted"><T t={title} /></span>
+        <span class="game-score" aria-live="polite">
+          {streak >= 2 && <span class="game-streak"><T t={G.streakNow(streak)} /></span>}
+          <strong>{score}</strong>
+          {gain && gain.at === index && <span class="game-pop" key={gain.at}>+{gain.n}</span>}
+        </span>
       </div>
       <div class="game-bar" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={index}>
         <span style={{ width: `${(index / steps.length) * 100}%` }} />
