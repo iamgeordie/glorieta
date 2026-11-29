@@ -7,8 +7,8 @@ import { grade, progress } from '../lib/store';
 import { clipUrl, sayTerm, Speak } from '../Speak';
 
 // The vocabulary game. Every word, meaning and explanation comes from the course (built into game.json by
-// scripts/build-game-data.mjs, which also guarantees each question has exactly one right answer). A word's review
-// schedule is shared with the flashcards: both grade the id `v:<slug>`.
+// scripts/build-game-data.mjs, which also guarantees each question has exactly one right answer). Each word's review
+// schedule is kept under the id `v:<slug>`, the id the old flashcards used, so their history carries over.
 
 type Word = { id: string; es: string; en: string; exam?: string; module: string; lesson: string; trap?: string; pool: string[]; examPool?: string[] };
 type Quote = Bi & { moduleId: string; lessonId: string; step: number };
@@ -71,7 +71,7 @@ const G = {
   scoring: bi('10 puntos por acierto, 5 más con racha de 3 o más, 5 por acertar al repetir.', '10 points a right answer, 5 more on a streak of 3 or more, 5 for a retry you get right.'),
 };
 
-// Where a word stands, from the review schedule it shares with the flashcards: mastered once it has graduated to
+// Where a word stands, from its review schedule: mastered once it has graduated to
 // review (two right rounds), back to "work on" after any miss.
 type Standing = 'new' | 'work' | 'known';
 function standing(id: string): Standing {

@@ -13,8 +13,8 @@ export const FORMAT = 'audio-24khz-96kbitrate-mono-mp3';
 const read = (rel) => JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8'));
 export const manifestPath = new URL('../src/data/phrase-audio.json', import.meta.url);
 
-// Question terms and the extra list first, as build() in src/data/vocab.ts does, then the lesson terms; the first
-// spelling wins per slug.
+// The vocabulary game's words: every lesson term, then the extra words in src/data/game-extra.json, as
+// scripts/build-game-data.mjs reads them; the first spelling wins per slug.
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-');
 function loadTerms() {
   const seen = new Set();
@@ -25,12 +25,10 @@ function loadTerms() {
     seen.add(id);
     out.push({ id, es });
   };
-  for (const q of read('../src/data/questions.json')) for (const t of q.terms ?? []) add(t);
-  for (const t of read('../src/data/vocab-extra.json')) add(t);
-  // Then every term the course lessons teach, which the vocabulary game plays.
   for (const id of read('../src/data/learn/order.json')) {
     for (const l of read(`../src/data/learn/modules/${id}.json`).lessons) for (const t of l.terms ?? []) add(t);
   }
+  for (const t of read('../src/data/game-extra.json')) add(t);
   return out;
 }
 

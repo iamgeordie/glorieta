@@ -1,6 +1,6 @@
-// Renders the examiner phrases and the vocabulary cards to speech with Azure TTS, uploads each clip to the
+// Renders the examiner phrases and the vocabulary game words to speech with Azure TTS, uploads each clip to the
 // glorieta-assets R2 bucket, and writes src/data/phrase-audio.json for the app. Run it after changing
-// src/data/phrases.json, src/data/vocab-extra.json or the terms in src/data/questions.json, then commit the manifest.
+// src/data/phrases.json, a lesson term or src/data/game-extra.json, then commit the manifest.
 //
 //   npm run audio:phrases            render only lines whose clip is missing or whose text changed
 //   npm run audio:phrases -- --force render every line again

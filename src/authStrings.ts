@@ -63,8 +63,8 @@ export const a = {
   dangerZone: bi('Tus datos', 'Your data'),
   resetProgress: bi('Empezar de cero', 'Start over'),
   resetProgressHint: bi(
-    'Borra tu historial de estudio (lecciones, tests del curso, preguntas, tarjetas y simulacros) en el servidor y en este navegador. Tu cuenta, tu perfil y tu plan de apoyo se quedan como están.',
-    'Erases your study history (lessons, course quizzes, questions, flashcards and mock exams) on the server and in this browser. Your account, profile and support plan stay as they are.',
+    'Borra tu historial de estudio (lecciones, tests del curso, preguntas, juego de vocabulario y simulacros) en el servidor y en este navegador. Tu cuenta, tu perfil y tu plan de apoyo se quedan como están.',
+    'Erases your study history (lessons, course quizzes, questions, vocabulary game and mock exams) on the server and in this browser. Your account, profile and support plan stay as they are.',
   ),
   resetProgressConfirm: bi(
     '¿Borrar todo tu historial de estudio y empezar el curso desde cero? No se puede deshacer. Si usas Glorieta en otro dispositivo con esta cuenta, cierra sesión allí antes, o su copia volverá a subir el progreso.',

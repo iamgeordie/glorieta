@@ -1,5 +1,6 @@
 import { T } from '../i18n';
-import { terms } from '../data/vocab';
+import { State } from 'ts-fsrs';
+import gameIds from '../data/game-ids.json';
 import { lastExam } from '../format';
 import { authStatus, notice } from '../lib/auth';
 import { authEnabled } from '../lib/supabase';
@@ -33,7 +34,8 @@ export function Home() {
   // Reading the signal subscribes the page to progress changes.
   progress.value;
   const q = statsFor(allQuestions.map((x) => x.id));
-  const v = statsFor(terms.map((t) => `v:${t.id}`));
+  // Vocabulary game words mastered: graduated to review in the schedule the game keeps.
+  const mastered = gameIds.filter((id) => progress.value[`v:${id}`]?.card.state === State.Review).length;
   const last = exams.value[exams.value.length - 1];
   const course = courseProgress(modules, learn.value);
 
@@ -42,7 +44,6 @@ export function Home() {
     { href: '#/practice', title: ui.practice, hint: ui.practiceHint },
     { href: '#/exam', title: ui.exam, hint: ui.examHint },
     { href: '#/signs', title: ui.signsTile, hint: ui.signsTileHint },
-    { href: '#/vocab', title: ui.vocab, hint: ui.vocabHint },
     { href: '#/play', title: ui.play, hint: ui.playHint },
     { href: '#/british', title: ui.british, hint: ui.britishHint },
     { href: '#/phrases', title: ui.phrases, hint: ui.phrasesHint },
@@ -78,7 +79,7 @@ export function Home() {
           <div><dt><T t={ui.practice} /></dt><dd>{q.seen}/{allQuestions.length}</dd></div>
           <div><dt><T t={ui.accuracy} /></dt><dd>{q.accuracy === null ? '–' : `${q.accuracy}%`}</dd></div>
           <div><dt><T t={ui.dueNow} /></dt><dd>{q.due}</dd></div>
-          <div><dt><T t={ui.vocab} /></dt><dd>{v.seen}/{terms.length}</dd></div>
+          <div><dt><T t={ui.vocab} /></dt><dd>{mastered}/{gameIds.length}</dd></div>
         </dl>
         <p class="muted">
           {last ? <T t={lastExam(last.errors, last.passed)} /> : <><T t={ui.lastExam} />: <T t={ui.noExamYet} /></>}

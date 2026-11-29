@@ -6,7 +6,7 @@ import { Exam } from './screens/Exam';
 import { British } from './screens/British';
 import { Facts } from './screens/Facts';
 import { Home } from './screens/Home';
-import { Phrases, Vocab } from './screens/Cards';
+import { Phrases } from './screens/Phrases';
 import { Signs } from './screens/Signs';
 import { Account } from './screens/Account';
 import { Splash } from './screens/Splash';
@@ -134,7 +134,9 @@ function Screen() {
     case 'exam':
       return <Exam />;
     case 'vocab':
-      return <Vocab />;
+      // The flashcards were folded into the vocabulary game; old links land on its topic list.
+      location.replace('#/play');
+      return null;
     case 'british':
       return <British />;
     case 'signs':

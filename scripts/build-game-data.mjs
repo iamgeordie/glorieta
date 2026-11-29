@@ -97,6 +97,27 @@ for (const m of modules) {
   }
   modulesOut.push({ id: m.id, title: m.title, words: ids });
 }
+// Road vocabulary the lessons use but do not list among their key terms (each lesson lists at most eight). Each entry
+// names the lesson that uses it, which is where the game links to and draws its wrong options from.
+for (const x of read('../src/data/game-extra.json')) {
+  const id = slug(x.es);
+  const [moduleId, lessonId] = x.at.split('/');
+  const mod = modulesOut.find((m) => m.id === moduleId);
+  const inLesson = lessonTerms.get(x.at);
+  if (!mod || !inLesson) {
+    problems.push(`game-extra.json: ${x.es}: no lesson ${x.at}`);
+    continue;
+  }
+  if (words.has(id)) {
+    problems.push(`game-extra.json: ${x.es} is already a lesson term`);
+    continue;
+  }
+  const g = splitGloss(x.en);
+  const exam = g.exam && !parts(g.exam).some((p) => parts(g.en).includes(p)) ? g.exam : undefined;
+  words.set(id, { id, es: x.es, en: g.en, ...(exam ? { exam } : {}), module: moduleId, lesson: lessonId });
+  inLesson.push(id);
+  mod.words.push(id);
+}
 for (const t of trapsOut) for (const id of t.members) if (!words.has(id)) problems.push(`trap ${t.id}: member ${id} is not a lesson term`);
 for (const es of exclusions.flat()) if (!words.has(slug(es))) problems.push(`game-exclusions.json: ${es} is not a lesson term`);
 
@@ -131,10 +152,15 @@ for (const w of words.values()) {
 }
 
 const out = `${JSON.stringify({ words: Object.fromEntries(words), modules: modulesOut, traps: trapsOut })}\n`;
+// The word ids alone, for the home page's progress line without loading the whole game.
+const idsPath = new URL('../src/data/game-ids.json', import.meta.url);
+const idsOut = `${JSON.stringify([...words.keys()])}\n`;
 if (check) {
   if (readFileSync(outPath, 'utf8') !== out) problems.push('src/data/game.json is stale: run `npm run game:data`');
+  if (readFileSync(idsPath, 'utf8') !== idsOut) problems.push('src/data/game-ids.json is stale: run `npm run game:data`');
 } else {
   writeFileSync(outPath, out);
+  writeFileSync(idsPath, idsOut);
 }
 if (problems.length) {
   console.error(`Vocabulary game data:\n  ${problems.join('\n  ')}`);

@@ -31,11 +31,6 @@ export const maxMistakes = (n: number): Bi => bi(`Máximo de fallos permitidos: 
 export const submitExam = (answered: number, total: number): Bi =>
   bi(`Entregar examen (${answered}/${total})`, `Submit exam (${answered}/${total})`);
 
-export const cardProgress = (n: number, total: number, due: number, fresh: number): Bi =>
-  bi(
-    `${n} de ${total} · ${due} tarjetas pendientes, ${fresh} nuevas`,
-    `${n} of ${total} · ${due} cards due, ${fresh} new`,
-  );
 
 export const lastExam = (errors: number, passed: boolean): Bi =>
   bi(
