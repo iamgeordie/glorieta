@@ -1,5 +1,17 @@
 # Handoff: let shared auth accept Glorieta's new address
 
+**Status: done 2026-11-29, from the Glorieta session at Geordie's direction.**
+
+- `uri_allow_list` now has 14 entries, `https://glorieta.linguamama.com/**` among them; `glorieta.anaidic.com/**`
+  is kept.
+- The Turnstile widget is capped at 10 hostnames, so step 2 as written fails. `glorieta.anaidic.com` was
+  swapped for `glorieta.linguamama.com` instead.
+- At the same moment a redirect rule on the anaidic.com zone began sending every `glorieta.anaidic.com`
+  page to the new address (301, path and query kept). `/api/*` (the Stripe webhook) and `/brand/*` (Stripe
+  product images) still answer there.
+
+The record of what was asked follows.
+
 **Run in:** the appliedrelevance monorepo root checkout (`/Volumes/Berthold/Landru/code/appliedrelevance/appliedrelevance`),
 on the branch it is on. The shared Supabase project and its CAPTCHA widget belong to that repo.
 
