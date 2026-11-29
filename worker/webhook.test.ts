@@ -12,7 +12,7 @@ const env = {
   BILLING_HMAC_KEY: 'k'.repeat(64),
   SUPABASE_URL: 'https://qgfmwstgkwyqqwyqroav.supabase.co',
   SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_qGi7AfmrPvli1JOZWNwFzQ_eO5_rj9D',
-  SITE_ORIGIN: 'https://glorieta.anaidic.com',
+  SITE_ORIGIN: 'https://glorieta.linguamama.com',
   PODOGRAPH_BRAND_ID: 'glorieta',
 } as unknown as Cloudflare.Env;
 const ctx = {} as ExecutionContext;
@@ -23,7 +23,7 @@ const event = (type: string) =>
 
 const post = (payload: string, signature: string | null) =>
   handle(
-    new Request('https://glorieta.anaidic.com/api/billing/webhook', {
+    new Request('https://glorieta.linguamama.com/api/billing/webhook', {
       method: 'POST',
       headers: signature ? { 'Stripe-Signature': signature } : {},
       body: payload,

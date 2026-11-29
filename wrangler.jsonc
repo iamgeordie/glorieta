@@ -12,15 +12,20 @@
     // Only the API reaches the script; every other path is served from the assets as before.
     "run_worker_first": ["/api/*"]
   },
-  "routes": [{ "pattern": "glorieta.anaidic.com", "custom_domain": true }],
-  // One canonical URL: the custom domain. workers.dev and preview URLs stay off.
+  // glorieta.linguamama.com is the address. glorieta.anaidic.com stays attached so /api/* (the Stripe webhook
+  // among them) keeps answering there; a redirect rule on the anaidic.com zone sends every page request on to
+  // the new address. workers.dev and preview URLs stay off.
+  "routes": [
+    { "pattern": "glorieta.linguamama.com", "custom_domain": true },
+    { "pattern": "glorieta.anaidic.com", "custom_domain": true }
+  ],
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": true },
   // Public configuration. Secrets (STRIPE_RESTRICTED_KEY, STRIPE_WEBHOOK_SECRET, BILLING_HMAC_KEY) are set with
   // `wrangler secret put` and declared in worker/env.d.ts.
   "vars": {
-    "SITE_ORIGIN": "https://glorieta.anaidic.com",
+    "SITE_ORIGIN": "https://glorieta.linguamama.com",
     "SUPABASE_URL": "https://qgfmwstgkwyqqwyqroav.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_qGi7AfmrPvli1JOZWNwFzQ_eO5_rj9D",
     "PODOGRAPH_BRAND_ID": "glorieta"

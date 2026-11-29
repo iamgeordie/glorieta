@@ -61,7 +61,8 @@ for the one database.
    on conflict (id) do update set secret = excluded.secret;
    ```
 
-4. The webhook endpoint takes `https://glorieta.anaidic.com/api/billing/webhook`, the events
+4. The webhook endpoint takes `https://glorieta.anaidic.com/api/billing/webhook` (the old address: it still
+   serves `/api/*`, and Stripe does not follow redirects, so the endpoint stays there), the events
    `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted` and
    `entitlements.active_entitlement_summary.updated` and nothing else, API version
    `2026-08-26.dahlia` (the Worker's), and metadata `app=glorieta`. In test mode it exists:

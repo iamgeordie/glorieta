@@ -55,7 +55,7 @@ test('summarizeInvoice keeps the links and amounts', () => {
 const env = { SUPABASE_URL: 'https://qgfmwstgkwyqqwyqroav.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_qGi7AfmrPvli1JOZWNwFzQ_eO5_rj9D' } as unknown as Cloudflare.Env;
 const call = (method: string, path: string, body?: unknown) =>
   handle(
-    new Request(`https://glorieta.anaidic.com${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) }),
+    new Request(`https://glorieta.linguamama.com${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) }),
     env,
     {} as ExecutionContext,
   );

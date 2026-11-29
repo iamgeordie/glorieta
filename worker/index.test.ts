@@ -4,7 +4,7 @@ import { handle, routes } from './index.ts';
 
 const env = {} as Cloudflare.Env;
 const ctx = {} as ExecutionContext;
-const call = (method: string, path: string) => handle(new Request(`https://glorieta.anaidic.com${path}`, { method }), env, ctx);
+const call = (method: string, path: string) => handle(new Request(`https://glorieta.linguamama.com${path}`, { method }), env, ctx);
 
 test('an /api path outside billing is a JSON 404', async () => {
   const res = await call('GET', '/api/other');

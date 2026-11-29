@@ -22,7 +22,7 @@ const APP = 'glorieta';
 const PRODUCT_ID = 'glorieta_supporter';
 const FEATURE_KEY = 'glorieta_supporter';
 const PRICES = { month: 'glorieta_supporter_monthly', year: 'glorieta_supporter_annual' };
-const SITE = 'https://glorieta.anaidic.com';
+const SITE = 'https://glorieta.linguamama.com';
 // What a supporter's card statement shows for the plan, instead of the account-wide "APPLIED RELEVANCE".
 const STATEMENT_DESCRIPTOR = 'APPREL GLORIETA';
 // The product picture on the checkout page and in receipts.
