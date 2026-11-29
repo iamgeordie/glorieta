@@ -185,7 +185,7 @@ function Topics() {
         <Meter {...all} />
         <p class="muted small"><T t={G.standingHint} /></p>
         {all.work > 0 && (
-          <a class="primary" href={`#/play/${REVIEW}`}><T t={G.review} />{` (${all.work})`}</a>
+          <a class="primary" href={`#/play/${REVIEW}`}><span><T t={G.review} />{` (${all.work})`}</span></a>
         )}
       </div>
       <ul class="list">
