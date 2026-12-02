@@ -1,0 +1,49 @@
+{
+  "seconds": 10,
+  "poster": 4.54,
+  "reveals": [
+    {
+      "id": "gap",
+      "from": 4.09,
+      "to": 4.69
+    }
+  ],
+  "actors": [
+    {
+      "id": "bike1",
+      "kind": "bike",
+      "tone": "other",
+      "path": "M114 275 L114 -40",
+      "from": 0,
+      "to": 10,
+      "ease": "linear"
+    },
+    {
+      "id": "car1",
+      "kind": "car",
+      "tone": "me",
+      "path": "M105 330 L105 300 C105 272 80.5 274 80.5 246 L80.5 70 C80.5 44 105 44 105 18 L105 -40",
+      "from": 0.6,
+      "to": 6.27,
+      "ease": "linear"
+    },
+    {
+      "id": "bike2",
+      "kind": "bike",
+      "tone": "other",
+      "path": "M290 275 L290 -40",
+      "from": 0,
+      "to": 10,
+      "ease": "linear"
+    },
+    {
+      "id": "car2",
+      "kind": "car",
+      "tone": "me",
+      "path": "M285 330 L285 300 C285 272 254 274 254 246 L254 70 C254 44 285 44 285 18 L285 -40",
+      "from": 0.6,
+      "to": 6.3,
+      "ease": "linear"
+    }
+  ]
+}

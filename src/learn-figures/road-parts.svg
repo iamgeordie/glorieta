@@ -5,8 +5,6 @@
   <rect class="f-curb" x="0" y="160" width="292" height="26" opacity="0.5"/>
   <path class="f-line" d="M0 80 H292 M0 160 H292"/>
   <path class="f-line f-dash" d="M0 120 H292"/>
-  <use href="#v-car" class="f-other" transform="translate(120 100) rotate(270)"/>
-  <use href="#v-car" class="f-me" transform="translate(215 140) rotate(90)"/>
   <path class="f-neutral" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" d="M310 80 H318 V160 H310"/>
   <path class="f-neutral" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" d="M338 54 H346 V186 H338"/>
   <circle class="f-badge" cx="318" cy="120" r="11"/><text class="f-badge-text" x="318" y="120">1</text>
