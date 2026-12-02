@@ -1,0 +1,40 @@
+{
+  "seconds": 8.5,
+  "poster": 3.4,
+  "reveals": [],
+  "actors": [
+    {
+      "id": "stop",
+      "kind": "car",
+      "tone": "me",
+      "path": "M-30 158 L22 158 C48 158 44 172 70 172",
+      "from": 0.3,
+      "to": 2.6,
+      "show": [
+        0,
+        4.6
+      ]
+    },
+    {
+      "id": "go",
+      "kind": "car",
+      "tone": "me",
+      "path": "M70 172 C96 172 92 158 118 158 L400 158",
+      "from": 4.6,
+      "to": 8.3,
+      "show": [
+        4.6,
+        8.5
+      ]
+    },
+    {
+      "id": "w",
+      "kind": "car",
+      "tone": "other",
+      "path": "M400 78 L-40 78",
+      "from": 0.6,
+      "to": 6.2,
+      "ease": "linear"
+    }
+  ]
+}

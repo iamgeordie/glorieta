@@ -1,0 +1,58 @@
+{
+  "seconds": 8.5,
+  "poster": 3.6,
+  "reveals": [],
+  "actors": [
+    {
+      "id": "stop",
+      "kind": "car",
+      "tone": "me",
+      "path": "M76 290 L76 141",
+      "from": 0.3,
+      "to": 2.6
+    },
+    {
+      "id": "yield",
+      "kind": "car",
+      "tone": "me",
+      "path": "M196 290 L196 141",
+      "from": 0.8,
+      "to": 3.2
+    },
+    {
+      "id": "zebra",
+      "kind": "car",
+      "tone": "me",
+      "path": "M316 290 L316 153",
+      "from": 0.5,
+      "to": 2.8
+    },
+    {
+      "id": "ped",
+      "kind": "ped",
+      "tone": "neutral",
+      "path": "M258 115 L344 115",
+      "from": 2.0,
+      "to": 6.4,
+      "ease": "linear"
+    },
+    {
+      "id": "east",
+      "kind": "car",
+      "tone": "other",
+      "path": "M-30 67 L400 67",
+      "from": 1.4,
+      "to": 6.8,
+      "ease": "linear"
+    },
+    {
+      "id": "west",
+      "kind": "car",
+      "tone": "other",
+      "path": "M400 41 L-40 41",
+      "from": 3.0,
+      "to": 8.4,
+      "ease": "linear"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "seconds": 8.5,
+  "poster": 3.0,
+  "reveals": [],
+  "actors": [
+    {
+      "id": "me1",
+      "kind": "car",
+      "tone": "me",
+      "path": "M113 290 L113 -35",
+      "from": 0.3,
+      "to": 5.6,
+      "ease": "linear"
+    },
+    {
+      "id": "on1",
+      "kind": "car",
+      "tone": "other",
+      "path": "M47 -35 L47 290",
+      "from": 0.9,
+      "to": 6.2,
+      "ease": "linear"
+    },
+    {
+      "id": "q2",
+      "kind": "car",
+      "tone": "neutral",
+      "path": "M286 18 L286 -40",
+      "from": 3.6,
+      "to": 4.6
+    },
+    {
+      "id": "q1",
+      "kind": "car",
+      "tone": "neutral",
+      "path": "M286 62 L286 -40",
+      "from": 3.9,
+      "to": 5.4
+    },
+    {
+      "id": "wait",
+      "kind": "car",
+      "tone": "me",
+      "path": "M286 290 L286 178",
+      "from": 0.3,
+      "to": 2.4,
+      "show": [
+        0,
+        5.6
+      ]
+    },
+    {
+      "id": "cross",
+      "kind": "car",
+      "tone": "me",
+      "path": "M286 178 L286 -40",
+      "from": 5.6,
+      "to": 8.2,
+      "show": [
+        5.6,
+        8.5
+      ]
+    }
+  ]
+}

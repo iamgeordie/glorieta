@@ -1,0 +1,40 @@
+{
+  "seconds": 7,
+  "poster": 2.2,
+  "reveals": [],
+  "actors": [
+    {
+      "id": "straight",
+      "kind": "car",
+      "tone": "me",
+      "path": "M84 290 L84 -35",
+      "from": 0.3,
+      "to": 5.0,
+      "ease": "linear"
+    },
+    {
+      "id": "right",
+      "kind": "car",
+      "tone": "other",
+      "path": "M116 290 L116 100 Q116 63 150 63 L168 63",
+      "from": 0.6,
+      "to": 5.6
+    },
+    {
+      "id": "ahead",
+      "kind": "car",
+      "tone": "other",
+      "path": "M300 86 L300 -40",
+      "from": 0.3,
+      "to": 2.6
+    },
+    {
+      "id": "merge",
+      "kind": "car",
+      "tone": "me",
+      "path": "M268 290 L268 200 C268 160 300 155 300 115 L300 -35",
+      "from": 0.6,
+      "to": 6.4
+    }
+  ]
+}
