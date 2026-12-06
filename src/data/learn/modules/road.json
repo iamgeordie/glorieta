@@ -213,6 +213,18 @@
               ]
             },
             {
+              "t": "figure",
+              "file": "road-type-autopista",
+              "alt": {
+                "es": "Vista desde arriba de una autopista: dos calzadas de dos carriles separadas por una mediana verde, con una valla a cada lado. La autopista pasa por un puente sobre otra carretera. Un coche azul sale por un ramal que sube hasta esa carretera y gira a la derecha. Dos coches naranjas siguen por las calzadas, uno en cada sentido.",
+                "en": "Top-down view of an autopista: two carriageways of two lanes separated by a green median, with a fence on each side. The autopista crosses another road on a bridge. A blue car leaves by a slip road that climbs to that road and turns right. Two orange cars carry on along the carriageways, one in each direction."
+              },
+              "caption": {
+                "es": "Calzadas separadas, vallas a los lados y un enlace a distinto nivel: nadie entra desde las propiedades vecinas.",
+                "en": "Separate carriageways, fences on both sides and a junction on two levels: no one enters from the neighbouring properties."
+              }
+            },
+            {
               "t": "rule",
               "text": {
                 "es": "Una **autovía** también tiene distintas calzadas para cada sentido y no tiene cruces a nivel. Pero las propiedades vecinas tienen **acceso limitado**.",
@@ -232,6 +244,18 @@
                   "en": "It crosses no other road, railway or tramway at the same level, and none crosses it."
                 }
               ]
+            },
+            {
+              "t": "figure",
+              "file": "road-type-autovia",
+              "alt": {
+                "es": "Vista desde arriba de una autovía: dos calzadas de dos carriles separadas por una mediana verde, que pasan por un puente sobre otra carretera. No hay vallas. Un coche azul sale del camino de una finca a la derecha y se incorpora al carril derecho. Coches naranjas circulan por las dos calzadas.",
+                "en": "Top-down view of an autovía: two carriageways of two lanes separated by a green median, crossing another road on a bridge. There are no fences. A blue car comes out of a property's driveway on the right and joins the right lane. Orange cars drive along both carriageways."
+              },
+              "caption": {
+                "es": "También calzadas separadas y sin cruces a nivel, pero una finca vecina tiene un acceso limitado a la calzada.",
+                "en": "Separate carriageways and no same-level crossings again, but a neighbouring property has limited access to the carriageway."
+              }
             },
             {
               "t": "rule",
@@ -316,6 +340,18 @@
                 "en": "A **vía para automóviles** is for automobiles only. It has a single carriageway and fully limits access from neighboring properties."
               },
               "src": "LSV anexo I, punto 68"
+            },
+            {
+              "t": "figure",
+              "file": "road-type-automoviles",
+              "alt": {
+                "es": "Vista desde arriba de una vía para automóviles: una sola calzada de doble sentido con una línea central, vallada a los dos lados. Pasa por un puente sobre otra carretera. Un coche azul sale por un ramal que sube hasta esa carretera. Un coche naranja viene de frente.",
+                "en": "Top-down view of a vía para automóviles: a single two-way carriageway with a centre line, fenced on both sides. It crosses another road on a bridge. A blue car leaves by a slip road that climbs to that road. An orange car comes the other way."
+              },
+              "caption": {
+                "es": "Una sola calzada, vallas a los lados y un enlace a distinto nivel.",
+                "en": "A single carriageway, fences on both sides and a junction on two levels."
+              }
             },
             {
               "t": "rule",
@@ -404,6 +440,18 @@
               "text": {
                 "es": "Como se define por exclusión, una carretera convencional puede tener cruces a nivel. También puede dar acceso directo a las propiedades vecinas.",
                 "en": "Because it is defined by exclusion, a conventional road may have same-level crossings. It may also give neighboring properties direct access."
+              }
+            },
+            {
+              "t": "figure",
+              "file": "road-type-convencional",
+              "alt": {
+                "es": "Vista desde arriba de una carretera convencional: una sola calzada de doble sentido. A la izquierda llega una carretera en T, donde un coche gris espera en la línea de ceda el paso. A la derecha, el camino de una casa sale a la calzada. Abajo, la carretera cruza una vía de tren a nivel, con barreras rojas. Un coche azul y uno naranja circulan en sentidos contrarios.",
+                "en": "Top-down view of a conventional road: a single two-way carriageway. A road joins from the left at a T-junction, where a grey car waits at the give-way line. On the right, a house's driveway opens onto the road. At the bottom, the road crosses a railway at the same level, with red barriers. A blue car and an orange car drive in opposite directions."
+              },
+              "caption": {
+                "es": "Una intersección en T, un acceso directo desde una casa y un paso a nivel: todo cabe en una carretera convencional.",
+                "en": "A T-junction, direct access from a house and a level crossing: all of it fits on a conventional road."
               }
             },
             {

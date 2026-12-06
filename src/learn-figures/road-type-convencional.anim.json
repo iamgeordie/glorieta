@@ -1,0 +1,32 @@
+{
+  "seconds": 8,
+  "poster": 2.6,
+  "reveals": [],
+  "actors": [
+    {
+      "id": "me",
+      "kind": "car",
+      "tone": "me",
+      "path": "M134 300 L134 -50",
+      "from": 0.4,
+      "to": 7.4
+    },
+    {
+      "id": "s1",
+      "kind": "car",
+      "tone": "other",
+      "path": "M106 -50 L106 300",
+      "from": 0.2,
+      "to": 6.0,
+      "ease": "linear"
+    },
+    {
+      "id": "j1",
+      "kind": "car",
+      "tone": "neutral",
+      "path": "M-30 79 L56 79",
+      "from": 0.0,
+      "to": 2.0
+    }
+  ]
+}

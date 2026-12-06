@@ -1,0 +1,33 @@
+{
+  "seconds": 8,
+  "poster": 3.0,
+  "reveals": [],
+  "actors": [
+    {
+      "id": "me",
+      "kind": "car",
+      "tone": "me",
+      "path": "M133 300 L133 240 C133 212 196 200 196 150 L196 92 Q196 63 225 63 L290 63",
+      "from": 0.3,
+      "to": 7.2
+    },
+    {
+      "id": "n1",
+      "kind": "car",
+      "tone": "other",
+      "path": "M111 300 L111 -50",
+      "from": 1.2,
+      "to": 6.6,
+      "ease": "linear"
+    },
+    {
+      "id": "s1",
+      "kind": "car",
+      "tone": "other",
+      "path": "M45 -50 L45 300",
+      "from": 0.0,
+      "to": 5.6,
+      "ease": "linear"
+    }
+  ]
+}
