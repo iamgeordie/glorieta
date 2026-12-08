@@ -2,7 +2,7 @@ import { bi } from './i18n';
 
 /** Interface text for the support plan, in both languages. */
 export const b = {
-  navSupport: bi('Apoyar', 'Support'),
+  navSupport: bi('¡Invítame a un café!', 'Buy me a coffee!'),
   title: bi('Apoya Glorieta', 'Support Glorieta'),
   free: bi(
     'Glorieta es gratis y lo seguirá siendo: todas las preguntas, lecciones, simulacros y vocabulario son para todo el mundo, con o sin plan. El código y el contenido son abiertos.',
