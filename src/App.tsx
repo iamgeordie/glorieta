@@ -24,6 +24,7 @@ import { Practice } from './screens/Study';
 import { SupporterBadge } from './SupporterBadge';
 import { Support } from './screens/Support';
 import { b } from './billingStrings';
+import { S } from './searchStrings';
 import { billing, readBilling } from './lib/billing';
 import { isTv } from './lib/tv';
 import { Suspense, lazy } from 'preact/compat';
@@ -78,6 +79,9 @@ const LessonScreen = lazy(() => import('./screens/Lesson').then((m) => ({ defaul
 const ModuleQuiz = lazy(() => import('./screens/ModuleQuiz').then((m) => ({ default: m.ModuleQuiz })));
 const Tips = lazy(() => import('./screens/Tips').then((m) => ({ default: m.Tips })));
 const Game = lazy(() => import('./screens/Game').then((m) => ({ default: m.Game })));
+// Search carries the whole course text and the video scripts, so it too loads on first use.
+const Search = lazy(() => import('./screens/Search').then((m) => ({ default: m.Search })));
+const Watch = lazy(() => import('./screens/Watch').then((m) => ({ default: m.Watch })));
 
 // A preview of every lesson diagram, for authors. Not built into the production site.
 const FigureGallery = import.meta.env.DEV ? lazy(() => import('./screens/FigureGallery')) : null;
@@ -101,6 +105,15 @@ addEventListener('hashchange', () => {
   route.value = location.hash || '#/';
   scrollTo(0, 0);
 });
+
+/** A query from the address; a malformed escape is taken as typed. */
+function safeDecode(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
 
 function Screen() {
   const [, path = '', arg = '', arg2 = '', arg3 = ''] = route.value.split('/');
@@ -140,7 +153,19 @@ function Screen() {
     case 'british':
       return <British />;
     case 'signs':
-      return <Signs />;
+      return <Signs focus={arg} />;
+    case 'search':
+      return (
+        <Suspense fallback={<p class="muted">…</p>}>
+          <Search q={safeDecode(arg)} />
+        </Suspense>
+      );
+    case 'watch':
+      return (
+        <Suspense fallback={<p class="muted">…</p>}>
+          <Watch slug={arg} at={Number(arg2) || 0} />
+        </Suspense>
+      );
     case 'account':
       return authEnabled ? <Account view={arg} /> : <Home />;
     case 'support':
@@ -184,13 +209,17 @@ export function App() {
     else billing.value = undefined;
   }, [authStatus.value]);
 
-  // E flips between Spanish and English; typing in a field is left alone.
+  // E flips between Spanish and English, and / opens search; typing in a field is left alone.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
       if (e.key.toLowerCase() === 'e') setMode(mode.value === 'es' ? 'en' : 'es');
+      if (e.key === '/' && !route.value.startsWith('#/search')) {
+        e.preventDefault();
+        location.hash = '#/search';
+      }
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
@@ -206,6 +235,7 @@ export function App() {
         <nav class="bar" aria-label="Glorieta">
           <a class="navlink" href="#/" aria-current={home ? 'page' : undefined}><T t={bi('Inicio', 'Home')} /></a>
           <a class="navlink" href="#/welcome"><T t={bi('Bienvenida', 'Welcome')} /></a>
+          <a class="navlink" href="#/search" aria-current={route.value.startsWith('#/search') ? 'page' : undefined}><T t={S.search} /></a>
           {authEnabled && !isTv() && (
             <a class="navlink support-link" href="#/support" aria-current={route.value.startsWith('#/support') ? 'page' : undefined}><T t={b.navSupport} /></a>
           )}

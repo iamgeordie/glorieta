@@ -12,6 +12,7 @@ import { learn } from '../lib/learn';
 import { courseProgress } from '../lib/learn-core';
 import modules from 'virtual:learn-index';
 import { L } from '../learnStrings';
+import { S } from '../searchStrings';
 import { useState } from 'preact/hooks';
 import { resetMyProgress } from '../lib/sync';
 import type { Bi } from '../i18n';
@@ -41,6 +42,7 @@ export function Home() {
 
   const tiles = [
     { href: '#/learn', title: L.learn, hint: L.learnHint },
+    { href: '#/search', title: S.search, hint: S.searchHint },
     { href: '#/practice', title: ui.practice, hint: ui.practiceHint },
     { href: '#/exam', title: ui.exam, hint: ui.examHint },
     { href: '#/signs', title: ui.signsTile, hint: ui.signsTileHint },

@@ -32,10 +32,17 @@ export function episodesFor(moduleId: string, lessonId?: string): Episode[] {
   );
 }
 
-/** One episode: a poster until it is asked to play, so a lesson page never downloads video it does not show. */
-function EpisodePlayer({ e }: { e: Episode }) {
-  const [audio, setAudio] = useState<Audio>(mode.value === 'en' ? 'en-GB' : 'es-ES');
-  const [playing, setPlaying] = useState(false);
+/** A published episode by its slug. */
+export const episodeBySlug = (slug: string): Episode | undefined => (data.episodes as Episode[]).find((e) => !e.planned && e.slug === slug);
+
+/**
+ * One episode: a poster until it is asked to play, so a lesson page never downloads video it does not show.
+ * With `start` (seconds into the Spanish render, where a searched line is said) it plays the Spanish audio from
+ * there at once; the English render has its own timing, so switching to it starts from the beginning.
+ */
+export function EpisodePlayer({ e, start }: { e: Episode; start?: number }) {
+  const [audio, setAudio] = useState<Audio>(start === undefined && mode.value === 'en' ? 'en-GB' : 'es-ES');
+  const [playing, setPlaying] = useState(start !== undefined);
   const [failed, setFailed] = useState(false);
   const m = episodeMedia(e, audio);
   const pick = (a: Audio) => { setAudio(a); setFailed(false); };
@@ -55,9 +62,9 @@ function EpisodePlayer({ e }: { e: Episode }) {
           poster={m.poster}
           onError={() => setFailed(true)}
         >
-          <source src={m.video} type="video/mp4" onError={() => setFailed(true)} />
+          <source src={start !== undefined && audio === 'es-ES' ? `${m.video}#t=${start}` : m.video} type="video/mp4" onError={() => setFailed(true)} />
           {m.tracks.map((t, i) => (
-            <track key={t.src} kind="subtitles" srcLang={t.lang} label={t.label} src={t.src} default={i === 0} />
+            <track key={t.src} kind="subtitles" srcLang={t.lang} label={t.label} src={t.src} default={start !== undefined && mode.value === 'en' ? t.lang === 'en' : i === 0} />
           ))}
         </video>
       ) : (
