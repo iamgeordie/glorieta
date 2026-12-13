@@ -15,8 +15,12 @@
   // glorieta.linguamama.com is the address. glorieta.anaidic.com stays attached so /api/* (the Stripe webhook
   // among them) keeps answering there; a redirect rule on the anaidic.com zone sends every page request on to
   // the new address. workers.dev and preview URLs stay off.
+  // fd-glorieta.linguamama.com is the twin the AR front door (appliedrelevance infra/frontdoor) proxies to, so
+  // Spanish ISPs' LaLiga blocks on Cloudflare's shared IPs cannot take the site down. Once glorieta.linguamama.com
+  // resolves to the front door, it leaves this list; SITE_ORIGIN stays the public address.
   "routes": [
     { "pattern": "glorieta.linguamama.com", "custom_domain": true },
+    { "pattern": "fd-glorieta.linguamama.com", "custom_domain": true },
     { "pattern": "glorieta.anaidic.com", "custom_domain": true }
   ],
   "workers_dev": false,
