@@ -12,16 +12,15 @@
     // Only the API reaches the script; every other path is served from the assets as before.
     "run_worker_first": ["/api/*"]
   },
-  // glorieta.linguamama.com is the address. glorieta.anaidic.com stays attached so /api/* (the Stripe webhook
-  // among them) keeps answering there; a redirect rule on the anaidic.com zone sends every page request on to
-  // the new address. workers.dev and preview URLs stay off.
-  // glorieta.linguamama.com resolves DNS-only to the AR front door (appliedrelevance infra/frontdoor, on the
-  // Epinomy server), which proxies to the twin fd-glorieta.linguamama.com below. That keeps the site up when
-  // Spanish ISPs block Cloudflare's shared IPs for LaLiga. Do not add glorieta.linguamama.com back here: a deploy
-  // would re-attach it to the Worker and fight the front door's DNS records. SITE_ORIGIN stays the public address.
+  // glorieta.linguamama.com is the address. workers.dev and preview URLs stay off.
+  // glorieta.linguamama.com and glorieta.anaidic.com resolve DNS-only to the AR front door (appliedrelevance
+  // infra/frontdoor, on the Epinomy server), so Spanish ISPs' LaLiga blocks on Cloudflare's shared IPs cannot take
+  // them down. The front door proxies glorieta.linguamama.com, and glorieta.anaidic.com's /api/* (the Stripe
+  // webhook among them) and /brand/*, to the twin fd-glorieta.linguamama.com below; every other glorieta.anaidic.com
+  // request gets a 301 to glorieta.linguamama.com. Do not add either public name back here: a deploy would
+  // re-attach it to the Worker and fight the front door's DNS records. SITE_ORIGIN stays the public address.
   "routes": [
-    { "pattern": "fd-glorieta.linguamama.com", "custom_domain": true },
-    { "pattern": "glorieta.anaidic.com", "custom_domain": true }
+    { "pattern": "fd-glorieta.linguamama.com", "custom_domain": true }
   ],
   "workers_dev": false,
   "preview_urls": false,
